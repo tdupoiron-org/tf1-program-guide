@@ -11,6 +11,16 @@
 import * as https from "https";
 import * as http from "http";
 
+function stripHtmlTagsSafely(input: string): string {
+  let previous: string;
+  let current = input;
+  do {
+    previous = current;
+    current = current.replace(/<[^>]+>/g, "");
+  } while (current !== previous);
+  return current.trim();
+}
+
 // ---------------------------------------------------------------------------
 // Types (mirrors src/lib/types.ts — kept inline to avoid cross-package import)
 // ---------------------------------------------------------------------------
@@ -221,11 +231,11 @@ function parseHtmlFallback(
 
     // Subtitle
     const subMatch = /mainBroadcastCard-subtitle[^>]*>\s*([\s\S]*?)\s*<\/p>/.exec(cardHtml);
-    const subtitle = subMatch ? subMatch[1].replace(/<[^>]+>/g, "").trim() : undefined;
+    const subtitle = subMatch ? stripHtmlTagsSafely(subMatch[1]) : undefined;
 
     // Genre/format
     const genreMatch = /mainBroadcastCard-format[^>]*>\s*([\s\S]*?)\s*<\/p>/.exec(cardHtml);
-    const genre = genreMatch ? genreMatch[1].replace(/<[^>]+>/g, "").trim() : "";
+    const genre = genreMatch ? stripHtmlTagsSafely(genreMatch[1]) : "";
 
     // Image
     const imgMatch = /<img[^>]+src="([^"]+)"/.exec(cardHtml);
