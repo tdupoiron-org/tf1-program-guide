@@ -45,6 +45,20 @@ const timeSlots: { value: TimeSlot; label: string }[] = [
   { value: "latenight", label: "Soirée (23h-6h)" },
 ];
 
+const allChannels: string[] = ["all", ...TF1_GROUP_CHANNELS];
+
+function isAllowedChannel(value: string): value is string | "all" {
+  return allChannels.includes(value);
+}
+
+function isAllowedCategory(value: string): value is Category | "all" {
+  return categories.includes(value as Category | "all");
+}
+
+function isAllowedTimeSlot(value: string): value is TimeSlot {
+  return timeSlots.some((slot) => slot.value === value);
+}
+
 export function FilterBar({
   searchQuery,
   onSearchChange,
@@ -98,12 +112,19 @@ export function FilterBar({
           </div>
 
           <div className="flex gap-2 flex-wrap md:flex-nowrap">
-            <Select value={channel} onValueChange={(value) => onChannelChange(value as string | "all")}>
+            <Select
+              value={channel}
+              onValueChange={(value) => {
+                if (isAllowedChannel(value)) {
+                  onChannelChange(value);
+                }
+              }}
+            >
               <SelectTrigger className="w-full md:w-[180px] h-11">
                 <SelectValue placeholder="Chaîne" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Toutes chaînes TF1</SelectItem>
+                <SelectItem value="all">Toutes les chaînes TF1</SelectItem>
                 {TF1_GROUP_CHANNELS.map((tf1Channel) => (
                   <SelectItem key={tf1Channel} value={tf1Channel}>
                     {tf1Channel}
@@ -112,7 +133,14 @@ export function FilterBar({
               </SelectContent>
             </Select>
 
-            <Select value={category} onValueChange={(value) => onCategoryChange(value as Category | "all")}>
+            <Select
+              value={category}
+              onValueChange={(value) => {
+                if (isAllowedCategory(value)) {
+                  onCategoryChange(value);
+                }
+              }}
+            >
               <SelectTrigger className="w-full md:w-[200px] h-11">
                 <div className="flex items-center gap-2">
                   <Funnel size={16} weight="bold" />
@@ -128,7 +156,14 @@ export function FilterBar({
               </SelectContent>
             </Select>
 
-            <Select value={timeSlot} onValueChange={(value) => onTimeSlotChange(value as TimeSlot)}>
+            <Select
+              value={timeSlot}
+              onValueChange={(value) => {
+                if (isAllowedTimeSlot(value)) {
+                  onTimeSlotChange(value);
+                }
+              }}
+            >
               <SelectTrigger className="w-full md:w-[180px] h-11">
                 <SelectValue placeholder="Horaire" />
               </SelectTrigger>

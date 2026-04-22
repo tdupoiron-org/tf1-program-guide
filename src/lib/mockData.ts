@@ -20,7 +20,7 @@ export const TF1_GROUP_CHANNELS = [
   "Histoire TV",
   "Ushuaïa TV",
   "Serieclub",
-] as const;
+];
 
 const channelCategoryAffinities: Record<string, Category[]> = {
   TF1: ["News & Current Affairs", "Entertainment & Variety", "Series & Drama", "Sports", "Movies"],
