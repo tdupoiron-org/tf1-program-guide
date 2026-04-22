@@ -1,4 +1,5 @@
 import { Category, TimeSlot } from "@/lib/types";
+import { TF1_GROUP_CHANNELS } from "@/lib/mockData";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
@@ -8,18 +9,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { MagnifyingGlass, X, CaretLeft, CaretRight, Funnel } from "@phosphor-icons/react";
-import { Calendar } from "@/components/ui/calendar";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import { formatDate } from "@/lib/filters";
+import { MagnifyingGlass, X, Funnel } from "@phosphor-icons/react";
+import { DateTimeline } from "@/components/DateTimeline";
 
 interface FilterBarProps {
   searchQuery: string;
   onSearchChange: (value: string) => void;
+  channel: string | "all";
+  onChannelChange: (value: string | "all") => void;
   category: Category | "all";
   onCategoryChange: (value: Category | "all") => void;
   timeSlot: TimeSlot;
@@ -48,9 +45,25 @@ const timeSlots: { value: TimeSlot; label: string }[] = [
   { value: "latenight", label: "Soirée (23h-6h)" },
 ];
 
+const allChannels: string[] = ["all", ...TF1_GROUP_CHANNELS];
+
+function isAllowedChannel(value: string): value is string | "all" {
+  return allChannels.includes(value);
+}
+
+function isAllowedCategory(value: string): value is Category | "all" {
+  return categories.includes(value as Category | "all");
+}
+
+function isAllowedTimeSlot(value: string): value is TimeSlot {
+  return timeSlots.some((slot) => slot.value === value);
+}
+
 export function FilterBar({
   searchQuery,
   onSearchChange,
+  channel,
+  onChannelChange,
   category,
   onCategoryChange,
   timeSlot,
@@ -59,30 +72,10 @@ export function FilterBar({
   onDateChange,
   resultCount,
 }: FilterBarProps) {
-  const minDate = new Date();
-  minDate.setDate(minDate.getDate() - 7);
-  const maxDate = new Date();
-  maxDate.setDate(maxDate.getDate() + 7);
-
-  const handlePreviousDay = () => {
-    const newDate = new Date(selectedDate);
-    newDate.setDate(newDate.getDate() - 1);
-    if (newDate >= minDate) {
-      onDateChange(newDate);
-    }
-  };
-
-  const handleNextDay = () => {
-    const newDate = new Date(selectedDate);
-    newDate.setDate(newDate.getDate() + 1);
-    if (newDate <= maxDate) {
-      onDateChange(newDate);
-    }
-  };
-
-  const hasActiveFilters = category !== "all" || timeSlot !== "all" || searchQuery.length >= 3;
+  const hasActiveFilters = channel !== "all" || category !== "all" || timeSlot !== "all" || searchQuery.length >= 3;
 
   const clearFilters = () => {
+    onChannelChange("all");
     onCategoryChange("all");
     onTimeSlotChange("all");
     onSearchChange("");
@@ -91,6 +84,8 @@ export function FilterBar({
   return (
     <div className="sticky top-0 z-40 bg-background/80 backdrop-blur-lg border-b">
       <div className="container max-w-7xl mx-auto px-4 py-4 space-y-4">
+        <DateTimeline selectedDate={selectedDate} onDateChange={onDateChange} />
+
         <div className="flex flex-col md:flex-row gap-4">
           <div className="relative flex-1">
             <MagnifyingGlass
@@ -117,7 +112,35 @@ export function FilterBar({
           </div>
 
           <div className="flex gap-2 flex-wrap md:flex-nowrap">
-            <Select value={category} onValueChange={onCategoryChange}>
+            <Select
+              value={channel}
+              onValueChange={(value) => {
+                if (isAllowedChannel(value)) {
+                  onChannelChange(value);
+                }
+              }}
+            >
+              <SelectTrigger className="w-full md:w-[180px] h-11">
+                <SelectValue placeholder="Chaîne" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Toutes les chaînes TF1</SelectItem>
+                {TF1_GROUP_CHANNELS.map((tf1Channel) => (
+                  <SelectItem key={tf1Channel} value={tf1Channel}>
+                    {tf1Channel}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            <Select
+              value={category}
+              onValueChange={(value) => {
+                if (isAllowedCategory(value)) {
+                  onCategoryChange(value);
+                }
+              }}
+            >
               <SelectTrigger className="w-full md:w-[200px] h-11">
                 <div className="flex items-center gap-2">
                   <Funnel size={16} weight="bold" />
@@ -133,7 +156,14 @@ export function FilterBar({
               </SelectContent>
             </Select>
 
-            <Select value={timeSlot} onValueChange={onTimeSlotChange}>
+            <Select
+              value={timeSlot}
+              onValueChange={(value) => {
+                if (isAllowedTimeSlot(value)) {
+                  onTimeSlotChange(value);
+                }
+              }}
+            >
               <SelectTrigger className="w-full md:w-[180px] h-11">
                 <SelectValue placeholder="Horaire" />
               </SelectTrigger>
@@ -145,46 +175,6 @@ export function FilterBar({
                 ))}
               </SelectContent>
             </Select>
-
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button variant="outline" className="h-11 px-3 min-w-[140px] justify-start">
-                  <span className="text-sm font-medium capitalize truncate">
-                    {formatDate(selectedDate).split(" ").slice(0, 2).join(" ")}
-                  </span>
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-auto p-0" align="end">
-                <Calendar
-                  mode="single"
-                  selected={selectedDate}
-                  onSelect={(date) => date && onDateChange(date)}
-                  disabled={(date) => date < minDate || date > maxDate}
-                  initialFocus
-                />
-              </PopoverContent>
-            </Popover>
-
-            <div className="flex gap-1 border rounded-lg p-1">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={handlePreviousDay}
-                disabled={selectedDate <= minDate}
-                className="h-9 w-9 p-0"
-              >
-                <CaretLeft size={20} weight="bold" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={handleNextDay}
-                disabled={selectedDate >= maxDate}
-                className="h-9 w-9 p-0"
-              >
-                <CaretRight size={20} weight="bold" />
-              </Button>
-            </div>
           </div>
         </div>
 

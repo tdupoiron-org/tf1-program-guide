@@ -28,6 +28,7 @@ export type Category =
 export type TimeSlot = "all" | "morning" | "afternoon" | "primetime" | "latenight";
 
 export interface FilterState {
+  channel: string | "all";
   category: Category | "all";
   timeSlot: TimeSlot;
   date: Date;
