@@ -1,6 +1,7 @@
 ---
-name: "testing-guide"
-description: "Explains how to run unit tests (Vitest) and UI/E2E tests (Playwright) for the TF1 Program Guide project."
+name: testing-guide
+description: "Run unit tests (Vitest) or E2E UI tests (Playwright) for the TF1 Program Guide. Use when: running tests, checking coverage, debugging test failures, setting up Playwright browsers, understanding what is tested, or running tests in watch mode."
+argument-hint: "Specify 'unit', 'e2e', 'coverage', or 'watch' to target a specific mode"
 ---
 
 # Testing Guide — TF1 Program Guide
@@ -86,3 +87,7 @@ npx playwright show-report
 The GitHub Actions workflow `.github/workflows/tests.yml` runs both test suites on every pull request:
 1. **Unit Tests & Coverage** — runs `npm run test:coverage` and posts a coverage summary comment on the PR
 2. **Playwright E2E Tests** — builds the app, runs Playwright, uploads the report as an artifact
+
+## Output Format
+
+All test analysis responses must follow the standard report structure defined in [references/output-format.md](./references/output-format.md).

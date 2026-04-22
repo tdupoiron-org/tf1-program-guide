@@ -2,6 +2,17 @@ import { Program, Category, TimeSlot, FilterState } from "./types";
 
 export function filterPrograms(programs: Program[], filters: FilterState): Program[] {
   return programs.filter((program) => {
+    // Filter by date
+    const programDate = new Date(program.startTime);
+    const filterDate = new Date(filters.date);
+    if (
+      programDate.getFullYear() !== filterDate.getFullYear() ||
+      programDate.getMonth() !== filterDate.getMonth() ||
+      programDate.getDate() !== filterDate.getDate()
+    ) {
+      return false;
+    }
+
     if (filters.channel !== "all" && program.channel !== filters.channel) {
       return false;
     }
