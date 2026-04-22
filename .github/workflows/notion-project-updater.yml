@@ -1,0 +1,177 @@
+name: 📓 Notion Project Documentation Updater
+
+on:
+  pull_request:
+    branches: [main]
+    types: [closed]
+  schedule:
+    - cron: '0 8 * * *'
+  workflow_dispatch:
+
+# Only run on actual PR merges (not just closes), or on schedule/manual
+# For pull_request events the condition is evaluated in the job below
+
+permissions:
+  contents: read
+
+jobs:
+  update-notion:
+    name: Update Notion Page with Feature Docs
+    runs-on: ubuntu-latest
+    # For pull_request events, only run when the PR was actually merged
+    if: github.event_name != 'pull_request' || github.event.pull_request.merged == true
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '20'
+
+      - name: Install Copilot CLI
+        run: curl -fsSL https://gh.io/copilot-install | bash
+
+      - name: Configure Notion MCP server
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+        run: |
+          mkdir -p ~/.copilot
+          cat > ~/.copilot/mcp-config.json << EOF
+          {
+            "mcpServers": {
+              "notionApi": {
+                "command": "npx",
+                "args": ["-y", "@notionhq/notion-mcp-server"],
+                "env": {
+                  "NOTION_TOKEN": "${NOTION_TOKEN}"
+                }
+              }
+            }
+          }
+          EOF
+
+      - name: Write agent prompt
+        env:
+          NOTION_PAGE_ID: ${{ secrets.NOTION_PAGE_ID }}
+          EVENT_NAME: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_CHANGED_FILES: ${{ github.event.pull_request.changed_files }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: |
+          # Build the PR context block (only populated on PR merge events)
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            PR_CONTEXT="## ⚡ Triggered by PR Merge — Prioritise This
+
+          This run was triggered by the merge of a pull request. Focus first on reflecting the PR changes accurately in the documentation before doing a general review of the codebase.
+
+          **PR #${PR_NUMBER}: ${PR_TITLE}**
+          - Author: ${PR_AUTHOR}
+          - Files changed: ${PR_CHANGED_FILES}
+          - Description:
+          ${PR_BODY}
+
+          Use \`git diff HEAD~1 HEAD\` (via shell) to see exactly what changed in this merge commit, and make sure the documentation reflects those changes. Update only the sections of the Notion page that are affected by this PR — then validate the rest of the page is still accurate.
+          "
+          else
+            PR_CONTEXT="## 🔄 Scheduled / Manual Run
+
+          This is a full documentation refresh. Review all project sources and ensure the Notion page is fully up to date.
+          "
+          fi
+
+          cat > /tmp/notion-update-prompt.txt << PROMPT_EOF
+          Your task is to update the Notion page (ID: ${NOTION_PAGE_ID}) with up-to-date feature documentation for the **TF1 Program Guide** application — a modern, sophisticated TV program guide for TF1 built with React, TypeScript, Vite, and Tailwind CSS.
+
+          ${PR_CONTEXT}
+
+          ## Step 1 — Read the project sources
+
+          Read the following files to understand the project's features and architecture:
+          - README.md (project overview)
+          - PRD.md (product requirements: features, edge cases, design direction)
+          - package.json (dependencies and scripts)
+          - src/App.tsx (main application component and state management)
+          - src/components/ directory (ProgramCard, ProgramDetail, FilterBar, DateTimeline, EmptyState)
+          - src/lib/ directory (types, mock data, filters)
+          - src/i18n/ directory (internationalization setup with French and English locales)
+          - src/hooks/ directory (custom React hooks)
+
+          ## Step 2 — Synthesise feature documentation
+
+          From what you read, produce rich, well-formatted documentation using emojis for visual appeal. Structure it as follows:
+
+          1. **📺 Project Overview** — What the TF1 Program Guide does: a content discovery tool that lets users browse, filter, and explore TV programs across TF1 channels through a polished, responsive interface.
+
+          2. **✨ Key Features** — Bulleted list with emojis for each feature:
+             - 🗓️ Date Navigation — browse programs ±7 days with date picker
+             - 🔍 Real-time Search — instant search across titles, descriptions, and cast (debounced 300ms)
+             - 🏷️ Category Filters — filter by News, Movies, Series, Sports, etc.
+             - ⏰ Time Slot Filters — Morning, Afternoon, Prime Time, Late Night
+             - 📡 Channel Selection — filter programs by specific TF1 channels
+             - 🎬 Program Detail Modal — expandable view with synopsis, cast, duration, rating, high-res imagery
+             - 🌐 Internationalization — French and English support via react-i18next
+             - 📱 Responsive Design — adapts fluidly from mobile to desktop
+
+          3. **🏗️ Architecture & Tech Stack**
+             - ⚛️ React 19 + TypeScript for the UI layer
+             - ⚡ Vite 7 for blazing-fast dev server and builds
+             - 🎨 Tailwind CSS 4 for utility-first styling
+             - 🧩 Radix UI + shadcn/ui for accessible, polished components
+             - 🎭 Framer Motion for smooth animations and transitions
+             - 📊 Recharts + D3 for data visualization
+             - 🔄 TanStack React Query for data fetching and caching
+             - 🌍 react-i18next for internationalization
+             - 📅 date-fns for date manipulation
+
+          4. **🧱 Component Architecture** — Describe each main component:
+             - 🃏 ProgramCard — grid card with thumbnail, title, channel, time, category
+             - 📋 ProgramDetail — full detail modal with synopsis, cast, ratings
+             - 🎛️ FilterBar — combined category, time slot, channel, and search filters
+             - 📅 DateTimeline — horizontal date navigation selector
+             - 🚫 EmptyState — friendly fallback when no programs match filters
+
+          5. **🎯 Edge Case Handling** — How the app handles:
+             - No results state with filter suggestions
+             - Failed image loads (branded placeholder)
+             - Network errors (retry button)
+             - Empty time slots
+             - Long program titles (ellipsis truncation)
+
+          6. **🚀 Getting Started**
+             - Prerequisites: Node.js 20+
+             - Install: \`npm install\`
+             - Dev server: \`npm run dev\`
+             - Build: \`npm run build\`
+             - Preview: \`npm run preview\`
+             - Lint: \`npm run lint\`
+
+          ## Step 3 — Update the Notion page
+
+          Use the Notion MCP tools to:
+          1. Retrieve the existing page content (page ID: ${NOTION_PAGE_ID})
+          2. Clear the existing page blocks
+          3. Write the new feature documentation as well-structured Notion blocks using:
+             - Heading 1 for main sections (with emojis)
+             - Heading 2 for subsections
+             - Bulleted lists with emoji prefixes for features and components
+             - Paragraphs for descriptions
+             - Code blocks for commands
+             - Dividers between major sections
+          4. Add a "🕐 Last updated" line at the top noting the date and trigger (PR merge or scheduled refresh)
+          5. Add a "🔗 Repository" line linking to the GitHub repository
+
+          Make the page visually engaging and easy to scan. Use consistent emoji patterns throughout. Write complete, accurate documentation based strictly on what you find in the repo files.
+          PROMPT_EOF
+
+      - name: Run Copilot CLI to update Notion
+        env:
+          GH_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+        run: |
+          copilot \
+            --model claude-sonnet-4.6 \
+            --allow-all \
+            -p "$(cat /tmp/notion-update-prompt.txt)"
