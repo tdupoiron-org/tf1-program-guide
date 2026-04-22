@@ -10,6 +10,7 @@ import { Toaster } from "@/components/ui/sonner";
 
 function App() {
   const [filters, setFilters] = useState<FilterState>({
+    channel: "all",
     category: "all",
     timeSlot: "all",
     date: new Date(),
@@ -25,6 +26,10 @@ function App() {
   const filteredPrograms = useMemo(() => {
     return filterPrograms(allPrograms, filters);
   }, [allPrograms, filters]);
+
+  const handleChannelChange = (channel: string | "all") => {
+    setFilters((prev) => ({ ...prev, channel }));
+  };
 
   const handleCategoryChange = (category: Category | "all") => {
     setFilters((prev) => ({ ...prev, category }));
@@ -44,6 +49,7 @@ function App() {
 
   const clearFilters = () => {
     setFilters({
+      channel: "all",
       category: "all",
       timeSlot: "all",
       date: new Date(),
@@ -56,10 +62,10 @@ function App() {
       <header className="border-b bg-card">
         <div className="container max-w-7xl mx-auto px-4 py-6">
           <h1 className="text-4xl font-display font-bold tracking-tight">
-            Programme TV
+            Programme TV — Groupe TF1
           </h1>
           <p className="text-muted-foreground mt-2">
-            Découvrez les émissions et programmes de vos chaînes préférées
+            Découvrez les émissions et programmes des chaînes du groupe TF1
           </p>
         </div>
       </header>
@@ -67,6 +73,8 @@ function App() {
       <FilterBar
         searchQuery={filters.searchQuery}
         onSearchChange={handleSearchChange}
+        channel={filters.channel}
+        onChannelChange={handleChannelChange}
         category={filters.category}
         onCategoryChange={handleCategoryChange}
         timeSlot={filters.timeSlot}

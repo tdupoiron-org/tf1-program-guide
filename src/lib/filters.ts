@@ -2,6 +2,10 @@ import { Program, Category, TimeSlot, FilterState } from "./types";
 
 export function filterPrograms(programs: Program[], filters: FilterState): Program[] {
   return programs.filter((program) => {
+    if (filters.channel !== "all" && program.channel !== filters.channel) {
+      return false;
+    }
+
     if (filters.category !== "all" && program.category !== filters.category) {
       return false;
     }
