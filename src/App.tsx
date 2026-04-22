@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { Program, Category, TimeSlot, FilterState } from "@/lib/types";
-import { generatePrograms } from "@/lib/mockData";
+import { tf1Programs } from "@/lib/mockData";
 import { filterPrograms } from "@/lib/filters";
 import { ProgramCard } from "@/components/ProgramCard";
 import { ProgramDetail } from "@/components/ProgramDetail";
@@ -20,8 +20,8 @@ function App() {
   const [selectedProgram, setSelectedProgram] = useState<Program | null>(null);
 
   const allPrograms = useMemo(() => {
-    return generatePrograms(filters.date, 60);
-  }, [filters.date]);
+    return tf1Programs;
+  }, []);
 
   const filteredPrograms = useMemo(() => {
     return filterPrograms(allPrograms, filters);

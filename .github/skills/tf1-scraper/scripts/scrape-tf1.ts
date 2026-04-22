@@ -11,6 +11,16 @@
 import * as https from "https";
 import * as http from "http";
 
+function stripHtmlTagsSafely(input: string): string {
+  let previous: string;
+  let current = input;
+  do {
+    previous = current;
+    current = current.replace(/<[^>]+>/g, "");
+  } while (current !== previous);
+  return current.trim();
+}
+
 // ---------------------------------------------------------------------------
 // Types (mirrors src/lib/types.ts — kept inline to avoid cross-package import)
 // ---------------------------------------------------------------------------
@@ -43,19 +53,20 @@ interface Program {
 }
 
 // ---------------------------------------------------------------------------
-// Channel map: display name → programme-tv.net slug
+// Channel map: display name → programme-tv.net page slug (slug-id format)
+// URL: https://www.programme-tv.net/programme/chaine/programme-{pageSlug}.html?date={date}
+// Channel IDs discovered by scraping the site's HTML data-channelId attributes.
 // ---------------------------------------------------------------------------
 
 const CHANNELS: Record<string, string> = {
-  TF1: "tf1",
-  TMC: "tmc",
-  TFX: "tfx",
-  "TF1 Séries Films": "tf1-series-films",
-  LCI: "lci",
-  "TV Breizh": "tv-breizh",
-  "Histoire TV": "histoire-tv",
-  "Ushuaïa TV": "ushuaia-tv",
-  Serieclub: "serie-club",
+  TF1: "tf1-19",
+  TMC: "tmc-21",
+  TFX: "tfx-14",
+  "TF1 Séries Films": "tf1-series-films-201",
+  LCI: "lci-la-chaine-info-78",
+  "TV Breizh": "tvbreizh-129",
+  "Histoire TV": "histoire-tv-72",
+  "Ushuaïa TV": "ushuaia-tv-132",
 };
 
 // ---------------------------------------------------------------------------
@@ -114,7 +125,12 @@ function get(url: string): Promise<string> {
       },
       (res) => {
         if (res.statusCode === 301 || res.statusCode === 302) {
-          resolve(get(res.headers.location!));
+          const location = res.headers.location!;
+          // Handle relative redirects by prepending the base URL
+          const redirectUrl = location.startsWith("http")
+            ? location
+            : new URL(location, url).href;
+          resolve(get(redirectUrl));
           return;
         }
         const chunks: Buffer[] = [];
@@ -153,8 +169,15 @@ function extractJsonLd(html: string): any[] {
 }
 
 /**
- * Fallback: parse the visible program listing from HTML.
- * The site renders a grid with [data-start-time] and [data-end-time] attrs.
+ * Parse the visible program listing from HTML.
+ * programme-tv.net renders cards with class="mainBroadcastCard" containing:
+ *   - data-broadcast-id attribute (unique program ID)
+ *   - mainBroadcastCard-startingHour (text like "00h45")
+ *   - mainBroadcastCard-title > a (program title)
+ *   - mainBroadcastCard-subtitle (optional)
+ *   - mainBroadcastCard-format (genre text, e.g. "Série")
+ *   - mainBroadcastCard-duration > span (text like "1h10min")
+ *   - img src (image URL)
  */
 function parseHtmlFallback(
   html: string,
@@ -163,59 +186,79 @@ function parseHtmlFallback(
   indexOffset: number
 ): Program[] {
   const programs: Program[] = [];
-  // Match each program card: <div class="...program-card..." data-start-time="HH:MM" ...>
-  const cardRe =
-    /<(?:div|li)[^>]+class="[^"]*(?:program|emission)[^"]*"[^>]*data-start-time="(\d{2}:\d{2})"[^>]*data-end-time="(\d{2}:\d{2})"[^>]*>([\s\S]*?)(?=<(?:div|li)[^>]+class="[^"]*(?:program|emission)[^"]*"|$)/gi;
 
-  const titleRe = /<(?:h[1-6]|strong|span)[^>]+class="[^"]*title[^"]*"[^>]*>([^<]+)<\/(?:h[1-6]|strong|span)>/i;
-  const genreRe = /<span[^>]+class="[^"]*genre[^"]*"[^>]*>([^<]+)<\/span>/i;
-  const imgRe = /<img[^>]+src="([^"]+)"/i;
-
+  // Split on card boundaries
+  const cardSplitRe = /<div[^>]+data-broadcast-id="([^"]+)"[^>]*>/g;
+  const cardStarts: { id: string; pos: number }[] = [];
   let m: RegExpExecArray | null;
-  let idx = indexOffset;
+  while ((m = cardSplitRe.exec(html)) !== null) {
+    cardStarts.push({ id: m[1], pos: m.index });
+  }
+
   const [year, month, day] = dateStr.split("-").map(Number);
+  const parisOffset = 2; // CEST (UTC+2); adjust to 1 for CET in winter if needed
+  const now = new Date();
+  let idx = indexOffset;
 
-  while ((m = cardRe.exec(html)) !== null) {
-    const [, startHHMM, endHHMM, inner] = m;
-    const titleMatch = titleRe.exec(inner);
-    const genreMatch = genreRe.exec(inner);
-    const imgMatch = imgRe.exec(inner);
+  for (let i = 0; i < cardStarts.length; i++) {
+    const cardHtml = html.slice(
+      cardStarts[i].pos,
+      i + 1 < cardStarts.length ? cardStarts[i + 1].pos : html.length
+    );
 
+    // Starting hour: "00h45" or "10h00"
+    const hourMatch = /mainBroadcastCard-startingHour[^>]*data-startinghour="(\d+)"[^>]*>\s*([\d]+h\d{2})/.exec(cardHtml);
+    if (!hourMatch) continue;
+    const startHHMM = hourMatch[2]; // e.g. "00h45"
+    const [startH, startM] = startHHMM.replace("h", ":").split(":").map(Number);
+
+    // Duration: "1h10min" or "45min" or "1h30"
+    const durMatch = /mainBroadcastCard-durationContent[^>]*>\s*([^<]+?)\s*</.exec(cardHtml);
+    let durationMin = 60; // fallback
+    if (durMatch) {
+      const durStr = durMatch[1].trim();
+      const hm = /(?:(\d+)h)?(?:(\d+)min)?/.exec(durStr);
+      if (hm) {
+        durationMin = (parseInt(hm[1] || "0") * 60) + parseInt(hm[2] || "0");
+        if (durationMin === 0) durationMin = 60;
+      }
+    }
+
+    // Title
+    const titleMatch = /mainBroadcastCard-title[\s\S]*?title="([^"]+)"/.exec(cardHtml);
     if (!titleMatch) continue;
-
     const title = titleMatch[1].trim();
-    const genre = genreMatch ? genreMatch[1].trim() : "";
+
+    // Subtitle
+    const subMatch = /mainBroadcastCard-subtitle[^>]*>\s*([\s\S]*?)\s*<\/p>/.exec(cardHtml);
+    const subtitle = subMatch ? stripHtmlTagsSafely(subMatch[1]) : undefined;
+
+    // Genre/format
+    const genreMatch = /mainBroadcastCard-format[^>]*>\s*([\s\S]*?)\s*<\/p>/.exec(cardHtml);
+    const genre = genreMatch ? stripHtmlTagsSafely(genreMatch[1]) : "";
+
+    // Image
+    const imgMatch = /<img[^>]+src="([^"]+)"/.exec(cardHtml);
     const imageUrl = imgMatch ? imgMatch[1] : "";
 
-    const [startH, startM] = startHHMM.split(":").map(Number);
-    const [endH, endM] = endHHMM.split(":").map(Number);
-
-    // Build UTC dates (programme-tv.net displays in Europe/Paris)
-    const parisOffset = 2; // CEST; adjust to 1 for CET in winter if needed
+    // Compute times
     const startLocal = new Date(year, month - 1, day, startH, startM);
-    const endLocal = new Date(
-      year,
-      month - 1,
-      endH < startH ? day + 1 : day,
-      endH,
-      endM
-    );
     const startUtc = new Date(startLocal.getTime() - parisOffset * 3600 * 1000);
-    const endUtc = new Date(endLocal.getTime() - parisOffset * 3600 * 1000);
+    const endUtc = new Date(startUtc.getTime() + durationMin * 60 * 1000);
 
-    const now = new Date();
     const isLive = now >= startUtc && now <= endUtc;
     const isFeatured = startH >= 18 && startH < 22;
 
     programs.push({
-      id: `${channelName.toLowerCase().replace(/[^a-z0-9]/g, "")}-${dateStr}-${idx++}`,
+      id: `${channelName.toLowerCase().replace(/[^a-z0-9]/g, "-")}-${dateStr}-${idx++}`,
       title,
+      subtitle: subtitle || undefined,
       channel: channelName,
       category: mapGenre(genre),
       startTime: startUtc.toISOString(),
       endTime: endUtc.toISOString(),
-      duration: Math.round((endUtc.getTime() - startUtc.getTime()) / 60000),
-      description: `${title} sur ${channelName}`,
+      duration: durationMin,
+      description: subtitle || `${title} sur ${channelName}`,
       imageUrl,
       isLive,
       isFeatured,
@@ -282,7 +325,7 @@ function jsonLdToPrograms(
       const isFeatured = startLocalH >= 18 && startLocalH < 22;
 
       programs.push({
-        id: `${channelName.toLowerCase().replace(/[^a-z0-9]/g, "")}-${dateStr}-${idx++}`,
+        id: `${channelName.toLowerCase().replace(/[^a-z0-9]/g, "-")}-${dateStr}-${idx++}`,
         title,
         subtitle: subtitle || undefined,
         channel: channelName,
@@ -307,11 +350,11 @@ function jsonLdToPrograms(
 
 async function scrapeChannel(
   channelName: string,
-  slug: string,
+  pageSlug: string,
   dateStr: string,
   indexOffset: number
 ): Promise<Program[]> {
-  const url = `https://www.programme-tv.net/programme/${slug}/${dateStr}/`;
+  const url = `https://www.programme-tv.net/programme/chaine/programme-${pageSlug}.html?date=${dateStr}`;
   let html: string;
 
   try {
@@ -347,9 +390,9 @@ async function main() {
   const allPrograms: Program[] = [];
   let globalIdx = 0;
 
-  for (const [channelName, slug] of Object.entries(CHANNELS)) {
+  for (const [channelName, pageSlug] of Object.entries(CHANNELS)) {
     process.stderr.write(`[INFO] Scraping ${channelName} for ${dateStr}...\n`);
-    const programs = await scrapeChannel(channelName, slug, dateStr, globalIdx);
+    const programs = await scrapeChannel(channelName, pageSlug, dateStr, globalIdx);
     globalIdx += programs.length;
     allPrograms.push(...programs);
     // Polite delay between requests
