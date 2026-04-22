@@ -12,15 +12,18 @@ Fetches real program schedules from [programme-tv.net](https://www.programme-tv.
 
 | Channel | Slug on programme-tv.net |
 |---------|--------------------------|
-| TF1 | `tf1` |
-| TMC | `tmc` |
-| TFX | `tfx` |
-| TF1 Séries Films | `tf1-series-films` |
-| LCI | `lci` |
-| TV Breizh | `tv-breizh` |
-| Histoire TV | `histoire-tv` |
-| Ushuaïa TV | `ushuaia-tv` |
-| Serieclub | `serie-club` |
+| TF1 | `tf1-19` |
+| TMC | `tmc-21` |
+| TFX | `tfx-14` |
+| TF1 Séries Films | `tf1-series-films-201` |
+| LCI | `lci-la-chaine-info-78` |
+| TV Breizh | `tvbreizh-129` |
+| Histoire TV | `histoire-tv-72` |
+| Ushuaïa TV | `ushuaia-tv-132` |
+
+**URL format** (the `?date=` query param is ignored by the server — date must be in the path):
+- Today: `https://www.programme-tv.net/programme/chaine/programme-{slug}.html`
+- Other dates: `https://www.programme-tv.net/programme/chaine/{YYYY-MM-DD}/programme-{slug}.html`
 
 ## Output Shape
 
@@ -84,6 +87,7 @@ npm run build
 ```
 
 If the build fails, check for:
+- **Duplicate `tf1Programs` export**: `inject-programs.ts` appends a new block; if `mockData.ts` already has `export const tf1Programs = generatePrograms(10)`, delete that line manually after injection.
 - Syntax errors in the injected JSON (unescaped backticks, single quotes in titles)
 - Missing `import { Program }` at the top of `mockData.ts`
 - The `generatePrograms` function still exported (it must remain for tests)

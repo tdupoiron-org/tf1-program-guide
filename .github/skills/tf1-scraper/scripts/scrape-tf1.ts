@@ -354,7 +354,13 @@ async function scrapeChannel(
   dateStr: string,
   indexOffset: number
 ): Promise<Program[]> {
-  const url = `https://www.programme-tv.net/programme/chaine/programme-${pageSlug}.html?date=${dateStr}`;
+  // programme-tv.net uses date in the path, not as a query parameter.
+  // Today's URL: /programme/chaine/programme-{slug}.html
+  // Future dates: /programme/chaine/{YYYY-MM-DD}/programme-{slug}.html
+  const today = new Date().toISOString().slice(0, 10);
+  const url = dateStr === today
+    ? `https://www.programme-tv.net/programme/chaine/programme-${pageSlug}.html`
+    : `https://www.programme-tv.net/programme/chaine/${dateStr}/programme-${pageSlug}.html`;
   let html: string;
 
   try {
