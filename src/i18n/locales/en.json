@@ -1,0 +1,53 @@
+{
+  "app": {
+    "title": "TV Guide — TF1 Group",
+    "subtitle": "Discover shows and programs from TF1 Group channels"
+  },
+  "filters": {
+    "search": "Search for a program, actor, presenter...",
+    "channel": "Channel",
+    "allChannels": "All TF1 channels",
+    "category": "Category",
+    "allCategories": "All categories",
+    "timeSlot": "Time slot",
+    "allDay": "All day",
+    "morning": "Morning (6am-12pm)",
+    "afternoon": "Afternoon (12pm-6pm)",
+    "primetime": "Prime Time (6pm-11pm)",
+    "latenight": "Late Night (11pm-6am)",
+    "clearFilters": "Clear filters",
+    "resultsCount": "{{count}} program found",
+    "resultsCount_plural": "{{count}} programs found"
+  },
+  "categories": {
+    "all": "All categories",
+    "News & Current Affairs": "News & Current Affairs",
+    "Movies": "Movies",
+    "Series & Drama": "Series & Drama",
+    "Entertainment & Variety": "Entertainment & Variety",
+    "Sports": "Sports",
+    "Documentary": "Documentary",
+    "Kids & Family": "Kids & Family"
+  },
+  "program": {
+    "live": "LIVE",
+    "featured": "FEATURED",
+    "channel": "Channel",
+    "schedule": "Schedule",
+    "duration": "Duration",
+    "rating": "Rating",
+    "synopsis": "Synopsis",
+    "presentedBy": "Presented by",
+    "cast": "Cast"
+  },
+  "empty": {
+    "title": "No programs found",
+    "description": "No programs match your search criteria. Try adjusting your filters or search.",
+    "clearFilters": "Clear filters"
+  },
+  "language": {
+    "fr": "Français",
+    "en": "English",
+    "de": "Deutsch"
+  }
+}

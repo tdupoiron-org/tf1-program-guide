@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { Program, Category, TimeSlot, FilterState } from "@/lib/types";
 import { tf1Programs } from "@/lib/mockData";
 import { filterPrograms } from "@/lib/filters";
@@ -6,9 +7,11 @@ import { ProgramCard } from "@/components/ProgramCard";
 import { ProgramDetail } from "@/components/ProgramDetail";
 import { FilterBar } from "@/components/FilterBar";
 import { EmptyState } from "@/components/EmptyState";
+import { LanguageSelector } from "@/components/LanguageSelector";
 import { Toaster } from "@/components/ui/sonner";
 
 function App() {
+  const { t } = useTranslation();
   const [filters, setFilters] = useState<FilterState>({
     channel: "all",
     category: "all",
@@ -61,12 +64,17 @@ function App() {
     <div className="min-h-screen bg-background">
       <header className="border-b bg-card">
         <div className="container max-w-7xl mx-auto px-4 py-6">
-          <h1 className="text-4xl font-display font-bold tracking-tight">
-            Programme TV — Groupe TF1
-          </h1>
-          <p className="text-muted-foreground mt-2">
-            Découvrez les émissions et programmes des chaînes du groupe TF1
-          </p>
+          <div className="flex items-start justify-between gap-4">
+            <div className="flex-1">
+              <h1 className="text-4xl font-display font-bold tracking-tight">
+                {t("app.title")}
+              </h1>
+              <p className="text-muted-foreground mt-2">
+                {t("app.subtitle")}
+              </p>
+            </div>
+            <LanguageSelector />
+          </div>
         </div>
       </header>
 

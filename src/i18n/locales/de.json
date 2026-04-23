@@ -1,0 +1,53 @@
+{
+  "app": {
+    "title": "TV-Programm — TF1 Gruppe",
+    "subtitle": "Entdecken Sie Sendungen und Programme der TF1-Gruppe"
+  },
+  "filters": {
+    "search": "Nach Programm, Schauspieler, Moderator suchen...",
+    "channel": "Kanal",
+    "allChannels": "Alle TF1-Kanäle",
+    "category": "Kategorie",
+    "allCategories": "Alle Kategorien",
+    "timeSlot": "Zeitfenster",
+    "allDay": "Ganztägig",
+    "morning": "Morgen (6-12 Uhr)",
+    "afternoon": "Nachmittag (12-18 Uhr)",
+    "primetime": "Hauptsendezeit (18-23 Uhr)",
+    "latenight": "Abend (23-6 Uhr)",
+    "clearFilters": "Filter zurücksetzen",
+    "resultsCount": "{{count}} Programm gefunden",
+    "resultsCount_plural": "{{count}} Programme gefunden"
+  },
+  "categories": {
+    "all": "Alle Kategorien",
+    "News & Current Affairs": "Nachrichten & Aktuelles",
+    "Movies": "Filme",
+    "Series & Drama": "Serien & Dramen",
+    "Entertainment & Variety": "Unterhaltung & Varieté",
+    "Sports": "Sport",
+    "Documentary": "Dokumentation",
+    "Kids & Family": "Kinder & Familie"
+  },
+  "program": {
+    "live": "LIVE",
+    "featured": "EMPFOHLEN",
+    "channel": "Kanal",
+    "schedule": "Zeitplan",
+    "duration": "Dauer",
+    "rating": "Bewertung",
+    "synopsis": "Zusammenfassung",
+    "presentedBy": "Präsentiert von",
+    "cast": "Besetzung"
+  },
+  "empty": {
+    "title": "Keine Programme gefunden",
+    "description": "Keine Programme entsprechen Ihren Suchkriterien. Versuchen Sie, Ihre Filter oder Suche anzupassen.",
+    "clearFilters": "Filter zurücksetzen"
+  },
+  "language": {
+    "fr": "Français",
+    "en": "English",
+    "de": "Deutsch"
+  }
+}

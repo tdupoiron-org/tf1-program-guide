@@ -1,0 +1,53 @@
+{
+  "app": {
+    "title": "Programme TV — Groupe TF1",
+    "subtitle": "Découvrez les émissions et programmes des chaînes du groupe TF1"
+  },
+  "filters": {
+    "search": "Rechercher un programme, acteur, présentateur...",
+    "channel": "Chaîne",
+    "allChannels": "Toutes les chaînes TF1",
+    "category": "Catégorie",
+    "allCategories": "Toutes catégories",
+    "timeSlot": "Horaire",
+    "allDay": "Toute la journée",
+    "morning": "Matin (6h-12h)",
+    "afternoon": "Après-midi (12h-18h)",
+    "primetime": "Prime Time (18h-23h)",
+    "latenight": "Soirée (23h-6h)",
+    "clearFilters": "Réinitialiser les filtres",
+    "resultsCount": "{{count}} programme trouvé",
+    "resultsCount_plural": "{{count}} programmes trouvés"
+  },
+  "categories": {
+    "all": "Toutes catégories",
+    "News & Current Affairs": "Actualités & Affaires courantes",
+    "Movies": "Films",
+    "Series & Drama": "Séries & Drames",
+    "Entertainment & Variety": "Divertissement & Variétés",
+    "Sports": "Sports",
+    "Documentary": "Documentaire",
+    "Kids & Family": "Enfants & Famille"
+  },
+  "program": {
+    "live": "EN DIRECT",
+    "featured": "À LA UNE",
+    "channel": "Chaîne",
+    "schedule": "Horaire",
+    "duration": "Durée",
+    "rating": "Classification",
+    "synopsis": "Synopsis",
+    "presentedBy": "Présenté par",
+    "cast": "Distribution"
+  },
+  "empty": {
+    "title": "Aucun programme trouvé",
+    "description": "Aucun programme ne correspond à vos critères de recherche. Essayez d'ajuster vos filtres ou votre recherche.",
+    "clearFilters": "Réinitialiser les filtres"
+  },
+  "language": {
+    "fr": "Français",
+    "en": "English",
+    "de": "Deutsch"
+  }
+}

@@ -1,5 +1,6 @@
 import { Category, TimeSlot } from "@/lib/types";
 import { TF1_GROUP_CHANNELS } from "@/lib/mockData";
+import { useTranslation } from "react-i18next";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
@@ -37,14 +38,6 @@ const categories: (Category | "all")[] = [
   "Kids & Family",
 ];
 
-const timeSlots: { value: TimeSlot; label: string }[] = [
-  { value: "all", label: "Toute la journée" },
-  { value: "morning", label: "Matin (6h-12h)" },
-  { value: "afternoon", label: "Après-midi (12h-18h)" },
-  { value: "primetime", label: "Prime Time (18h-23h)" },
-  { value: "latenight", label: "Soirée (23h-6h)" },
-];
-
 const allChannels: string[] = ["all", ...TF1_GROUP_CHANNELS];
 
 function isAllowedChannel(value: string): value is string | "all" {
@@ -56,7 +49,7 @@ function isAllowedCategory(value: string): value is Category | "all" {
 }
 
 function isAllowedTimeSlot(value: string): value is TimeSlot {
-  return timeSlots.some((slot) => slot.value === value);
+  return ["all", "morning", "afternoon", "primetime", "latenight"].includes(value);
 }
 
 export function FilterBar({
@@ -72,6 +65,16 @@ export function FilterBar({
   onDateChange,
   resultCount,
 }: FilterBarProps) {
+  const { t } = useTranslation();
+
+  const timeSlots: { value: TimeSlot; label: string }[] = [
+    { value: "all", label: t("filters.allDay") },
+    { value: "morning", label: t("filters.morning") },
+    { value: "afternoon", label: t("filters.afternoon") },
+    { value: "primetime", label: t("filters.primetime") },
+    { value: "latenight", label: t("filters.latenight") },
+  ];
+
   const hasActiveFilters = channel !== "all" || category !== "all" || timeSlot !== "all" || searchQuery.length >= 3;
 
   const clearFilters = () => {
@@ -94,7 +97,7 @@ export function FilterBar({
               weight="bold"
             />
             <Input
-              placeholder="Rechercher un programme, acteur, présentateur..."
+              placeholder={t("filters.search")}
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               className="pl-10 pr-10 h-11"
@@ -121,10 +124,10 @@ export function FilterBar({
               }}
             >
               <SelectTrigger className="w-full md:w-[180px] h-11">
-                <SelectValue placeholder="Chaîne" />
+                <SelectValue placeholder={t("filters.channel")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Toutes les chaînes TF1</SelectItem>
+                <SelectItem value="all">{t("filters.allChannels")}</SelectItem>
                 {TF1_GROUP_CHANNELS.map((tf1Channel) => (
                   <SelectItem key={tf1Channel} value={tf1Channel}>
                     {tf1Channel}
@@ -144,13 +147,13 @@ export function FilterBar({
               <SelectTrigger className="w-full md:w-[200px] h-11">
                 <div className="flex items-center gap-2">
                   <Funnel size={16} weight="bold" />
-                  <SelectValue placeholder="Catégorie" />
+                  <SelectValue placeholder={t("filters.category")} />
                 </div>
               </SelectTrigger>
               <SelectContent>
                 {categories.map((cat) => (
                   <SelectItem key={cat} value={cat}>
-                    {cat === "all" ? "Toutes catégories" : cat}
+                    {t(`categories.${cat}`)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -165,7 +168,7 @@ export function FilterBar({
               }}
             >
               <SelectTrigger className="w-full md:w-[180px] h-11">
-                <SelectValue placeholder="Horaire" />
+                <SelectValue placeholder={t("filters.timeSlot")} />
               </SelectTrigger>
               <SelectContent>
                 {timeSlots.map((slot) => (
@@ -180,12 +183,13 @@ export function FilterBar({
 
         <div className="flex items-center justify-between">
           <p className="text-sm text-muted-foreground">
-            <span className="font-semibold text-foreground">{resultCount}</span> programme{resultCount !== 1 ? "s" : ""} trouvé{resultCount !== 1 ? "s" : ""}
+            <span className="font-semibold text-foreground">{resultCount}</span>{" "}
+            {t("filters.resultsCount", { count: resultCount })}
           </p>
           {hasActiveFilters && (
             <Button variant="ghost" size="sm" onClick={clearFilters} className="text-sm">
               <X size={16} className="mr-1" />
-              Réinitialiser les filtres
+              {t("filters.clearFilters")}
             </Button>
           )}
         </div>

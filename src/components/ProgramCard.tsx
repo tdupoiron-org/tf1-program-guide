@@ -1,4 +1,5 @@
 import { Program } from "@/lib/types";
+import { useTranslation } from "react-i18next";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { getCategoryColor, formatTime, formatDuration } from "@/lib/filters";
@@ -11,6 +12,8 @@ interface ProgramCardProps {
 }
 
 export function ProgramCard({ program, onClick }: ProgramCardProps) {
+  const { t } = useTranslation();
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -32,12 +35,12 @@ export function ProgramCard({ program, onClick }: ProgramCardProps) {
           {program.isLive && (
             <div className="absolute top-3 left-3 flex items-center gap-1.5 bg-accent text-accent-foreground px-3 py-1 rounded-full text-xs font-medium">
               <div className="w-2 h-2 bg-white rounded-full animate-pulse-live" />
-              EN DIRECT
+              {t("program.live")}
             </div>
           )}
           {program.isFeatured && (
             <div className="absolute top-3 right-3 bg-primary text-primary-foreground px-3 py-1 rounded-full text-xs font-medium">
-              À LA UNE
+              {t("program.featured")}
             </div>
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
@@ -46,7 +49,7 @@ export function ProgramCard({ program, onClick }: ProgramCardProps) {
         <div className="p-4 space-y-3">
           <div className="flex items-start justify-between gap-2">
             <Badge variant="outline" className={`${getCategoryColor(program.category)} border text-xs font-medium uppercase tracking-wider`}>
-              {program.category}
+              {t(`categories.${program.category}`)}
             </Badge>
             <div className="flex items-center gap-1 text-xs text-muted-foreground">
               <Television size={14} weight="fill" />

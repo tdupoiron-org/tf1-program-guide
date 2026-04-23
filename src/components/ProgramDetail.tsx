@@ -1,4 +1,5 @@
 import { Program } from "@/lib/types";
+import { useTranslation } from "react-i18next";
 import {
   Dialog,
   DialogContent,
@@ -18,6 +19,8 @@ interface ProgramDetailProps {
 }
 
 export function ProgramDetail({ program, open, onClose }: ProgramDetailProps) {
+  const { t } = useTranslation();
+
   if (!program) return null;
 
   return (
@@ -34,7 +37,7 @@ export function ProgramDetail({ program, open, onClose }: ProgramDetailProps) {
             {program.isLive && (
               <div className="absolute top-4 left-4 flex items-center gap-2 bg-accent text-accent-foreground px-4 py-2 rounded-full text-sm font-medium">
                 <div className="w-2.5 h-2.5 bg-white rounded-full animate-pulse-live" />
-                EN DIRECT
+                {t("program.live")}
               </div>
             )}
           </div>
@@ -48,7 +51,7 @@ export function ProgramDetail({ program, open, onClose }: ProgramDetailProps) {
                   variant="outline"
                   className={`${getCategoryColor(program.category)} border text-xs font-medium uppercase tracking-wider w-fit`}
                 >
-                  {program.category}
+                  {t(`categories.${program.category}`)}
                 </Badge>
                 <DialogTitle className="text-3xl font-display leading-tight">
                   {program.title}
@@ -63,7 +66,7 @@ export function ProgramDetail({ program, open, onClose }: ProgramDetailProps) {
               <div className="flex items-start gap-2">
                 <Television size={20} weight="fill" className="text-primary mt-0.5" />
                 <div>
-                  <div className="text-xs text-muted-foreground uppercase tracking-wide">Chaîne</div>
+                  <div className="text-xs text-muted-foreground uppercase tracking-wide">{t("program.channel")}</div>
                   <div className="font-medium">{program.channel}</div>
                 </div>
               </div>
@@ -71,7 +74,7 @@ export function ProgramDetail({ program, open, onClose }: ProgramDetailProps) {
               <div className="flex items-start gap-2">
                 <Clock size={20} weight="fill" className="text-primary mt-0.5" />
                 <div>
-                  <div className="text-xs text-muted-foreground uppercase tracking-wide">Horaire</div>
+                  <div className="text-xs text-muted-foreground uppercase tracking-wide">{t("program.schedule")}</div>
                   <div className="font-medium">
                     {formatTime(program.startTime)} - {formatTime(program.endTime)}
                   </div>
@@ -81,7 +84,7 @@ export function ProgramDetail({ program, open, onClose }: ProgramDetailProps) {
               <div className="flex items-start gap-2">
                 <Calendar size={20} weight="fill" className="text-primary mt-0.5" />
                 <div>
-                  <div className="text-xs text-muted-foreground uppercase tracking-wide">Durée</div>
+                  <div className="text-xs text-muted-foreground uppercase tracking-wide">{t("program.duration")}</div>
                   <div className="font-medium">{formatDuration(program.duration)}</div>
                 </div>
               </div>
@@ -90,7 +93,7 @@ export function ProgramDetail({ program, open, onClose }: ProgramDetailProps) {
                 <div className="flex items-start gap-2">
                   <Star size={20} weight="fill" className="text-primary mt-0.5" />
                   <div>
-                    <div className="text-xs text-muted-foreground uppercase tracking-wide">Classification</div>
+                    <div className="text-xs text-muted-foreground uppercase tracking-wide">{t("program.rating")}</div>
                     <div className="font-medium">{program.rating}</div>
                   </div>
                 </div>
@@ -100,7 +103,7 @@ export function ProgramDetail({ program, open, onClose }: ProgramDetailProps) {
             <Separator />
 
             <div className="space-y-3">
-              <h3 className="font-semibold text-lg">Synopsis</h3>
+              <h3 className="font-semibold text-lg">{t("program.synopsis")}</h3>
               <p className="text-foreground/80 leading-relaxed">{program.description}</p>
             </div>
 
@@ -110,7 +113,7 @@ export function ProgramDetail({ program, open, onClose }: ProgramDetailProps) {
                 <div className="space-y-3">
                   <div className="flex items-center gap-2">
                     <Users size={20} weight="fill" className="text-primary" />
-                    <h3 className="font-semibold text-lg">Présenté par</h3>
+                    <h3 className="font-semibold text-lg">{t("program.presentedBy")}</h3>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {program.hosts.map((host, index) => (
@@ -127,7 +130,7 @@ export function ProgramDetail({ program, open, onClose }: ProgramDetailProps) {
               <>
                 <Separator />
                 <div className="space-y-3">
-                  <h3 className="font-semibold text-lg">Distribution</h3>
+                  <h3 className="font-semibold text-lg">{t("program.cast")}</h3>
                   <div className="flex flex-wrap gap-2">
                     {program.cast.map((actor, index) => (
                       <Badge key={index} variant="secondary" className="text-sm px-3 py-1">

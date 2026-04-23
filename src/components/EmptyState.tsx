@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { MagnifyingGlass, Television } from "@phosphor-icons/react";
 
@@ -6,18 +7,20 @@ interface EmptyStateProps {
 }
 
 export function EmptyState({ onClearFilters }: EmptyStateProps) {
+  const { t } = useTranslation();
+
   return (
     <div className="flex flex-col items-center justify-center py-20 px-4 text-center">
       <div className="bg-muted rounded-full p-6 mb-6">
         <Television size={64} weight="thin" className="text-muted-foreground" />
       </div>
-      <h2 className="text-2xl font-semibold mb-2">Aucun programme trouvé</h2>
+      <h2 className="text-2xl font-semibold mb-2">{t("empty.title")}</h2>
       <p className="text-muted-foreground mb-6 max-w-md">
-        Aucun programme ne correspond à vos critères de recherche. Essayez d'ajuster vos filtres ou votre recherche.
+        {t("empty.description")}
       </p>
       <Button onClick={onClearFilters} variant="default">
         <MagnifyingGlass size={18} className="mr-2" weight="bold" />
-        Réinitialiser les filtres
+        {t("empty.clearFilters")}
       </Button>
     </div>
   );
