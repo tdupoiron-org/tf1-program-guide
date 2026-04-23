@@ -36,23 +36,23 @@ describe("ProgramCard", () => {
 
   it("shows EN DIRECT badge when live", () => {
     render(<ProgramCard program={mockProgram} onClick={() => {}} />);
-    expect(screen.getByText("EN DIRECT")).toBeInTheDocument();
+    expect(screen.getByText("program.live")).toBeInTheDocument();
   });
 
   it("shows À LA UNE badge when featured", () => {
     render(<ProgramCard program={mockProgram} onClick={() => {}} />);
-    expect(screen.getByText("À LA UNE")).toBeInTheDocument();
+    expect(screen.getByText("program.featured")).toBeInTheDocument();
   });
 
   it("does not show live badge when not live", () => {
     const notLive = { ...mockProgram, isLive: false };
     render(<ProgramCard program={notLive} onClick={() => {}} />);
-    expect(screen.queryByText("EN DIRECT")).not.toBeInTheDocument();
+    expect(screen.queryByText("program.live")).not.toBeInTheDocument();
   });
 
   it("renders the category badge", () => {
     render(<ProgramCard program={mockProgram} onClick={() => {}} />);
-    expect(screen.getByText("News & Current Affairs")).toBeInTheDocument();
+    expect(screen.getByText("categories.News & Current Affairs")).toBeInTheDocument();
   });
 
   it("renders the description", () => {
