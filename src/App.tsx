@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { useTheme } from "next-themes";
 import { Program, Category, TimeSlot, FilterState } from "@/lib/types";
 import { tf1Programs } from "@/lib/mockData";
 import { filterPrograms } from "@/lib/filters";
@@ -7,8 +8,12 @@ import { ProgramDetail } from "@/components/ProgramDetail";
 import { FilterBar } from "@/components/FilterBar";
 import { EmptyState } from "@/components/EmptyState";
 import { Toaster } from "@/components/ui/sonner";
+import { Button } from "@/components/ui/button";
+import { Moon, Sun } from "@phosphor-icons/react";
 
 function App() {
+  const { resolvedTheme, setTheme } = useTheme();
+
   const [filters, setFilters] = useState<FilterState>({
     channel: "all",
     category: "all",
@@ -57,16 +62,32 @@ function App() {
     });
   };
 
+  const isDarkMode = resolvedTheme === "dark";
+  const toggleTheme = () => {
+    setTheme(isDarkMode ? "light" : "dark");
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b bg-card">
-        <div className="container max-w-7xl mx-auto px-4 py-6">
-          <h1 className="text-4xl font-display font-bold tracking-tight">
-            Programme TV — Groupe TF1
-          </h1>
-          <p className="text-muted-foreground mt-2">
-            Découvrez les émissions et programmes des chaînes du groupe TF1
-          </p>
+        <div className="container max-w-7xl mx-auto px-4 py-6 flex items-start justify-between gap-4">
+          <div>
+            <h1 className="text-4xl font-display font-bold tracking-tight">
+              Programme TV — Groupe TF1
+            </h1>
+            <p className="text-muted-foreground mt-2">
+              Découvrez les émissions et programmes des chaînes du groupe TF1
+            </p>
+          </div>
+          <Button
+            variant="outline"
+            onClick={toggleTheme}
+            className="shrink-0"
+            aria-label={isDarkMode ? "Activer le mode clair" : "Activer le mode sombre"}
+          >
+            {isDarkMode ? <Sun size={16} weight="bold" /> : <Moon size={16} weight="bold" />}
+            {isDarkMode ? "Mode clair" : "Mode sombre"}
+          </Button>
         </div>
       </header>
 
