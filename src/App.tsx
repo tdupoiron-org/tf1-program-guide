@@ -83,7 +83,7 @@ function App() {
             variant="outline"
             onClick={toggleTheme}
             className="shrink-0 gap-2"
-            aria-label={isDarkMode ? "Activer le mode clair" : "Activer le mode sombre"}
+            aria-label="Basculer le thème"
           >
             {isDarkMode ? <Sun size={16} weight="bold" /> : <Moon size={16} weight="bold" />}
             <span>{isDarkMode ? "Mode clair" : "Mode sombre"}</span>
