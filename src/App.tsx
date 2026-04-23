@@ -82,11 +82,11 @@ function App() {
           <Button
             variant="outline"
             onClick={toggleTheme}
-            className="shrink-0"
+            className="shrink-0 gap-2"
             aria-label={isDarkMode ? "Activer le mode clair" : "Activer le mode sombre"}
           >
             {isDarkMode ? <Sun size={16} weight="bold" /> : <Moon size={16} weight="bold" />}
-            {isDarkMode ? "Mode clair" : "Mode sombre"}
+            <span>{isDarkMode ? "Mode clair" : "Mode sombre"}</span>
           </Button>
         </div>
       </header>
