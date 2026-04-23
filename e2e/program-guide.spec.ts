@@ -1,8 +1,42 @@
 import { test, expect } from "@playwright/test";
 
-test.describe("TF1 Program Guide", () => {
+test.describe("TF1 Landing Page", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/");
+  });
+
+  test("landing page renders hero section", async ({ page }) => {
+    await expect(page.getByTestId("hero-title")).toBeVisible();
+    await expect(page.getByTestId("hero-cta")).toBeVisible();
+  });
+
+  test("hero CTA navigates to the guide", async ({ page }) => {
+    await page.getByTestId("hero-cta").click();
+    await expect(page).toHaveURL(/\/guide/);
+    await expect(page.locator("h1")).toContainText("Programme TV");
+  });
+
+  test("quick filter buttons are visible", async ({ page }) => {
+    await expect(page.getByTestId("quick-filter-films")).toBeVisible();
+    await expect(page.getByTestId("quick-filter-séries")).toBeVisible();
+    await expect(page.getByTestId("quick-filter-infos")).toBeVisible();
+  });
+
+  test("channel showcase renders all channels", async ({ page }) => {
+    await expect(page.getByTestId("channel-tf1")).toBeVisible();
+    await expect(page.getByTestId("channel-lci")).toBeVisible();
+    await expect(page.getByTestId("channel-tmc")).toBeVisible();
+  });
+
+  test("footer is visible with legal links", async ({ page }) => {
+    await expect(page.locator("footer")).toBeVisible();
+    await expect(page.locator("footer a:has-text('Mentions légales')")).toBeVisible();
+  });
+});
+
+test.describe("TF1 Program Guide", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto("/guide");
   });
 
   test("page loads with header and programs", async ({ page }) => {
@@ -85,4 +119,9 @@ test.describe("TF1 Program Guide", () => {
     const count = await cards.count();
     expect(count).toBeGreaterThan(0);
   });
+
+  test("back to home link is visible", async ({ page }) => {
+    await expect(page.locator('a:has-text("Accueil")')).toBeVisible();
+  });
 });
+

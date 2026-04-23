@@ -1,6 +1,34 @@
 @import 'tailwindcss';
 @import "tw-animate-css";
 
+/* Groupe TF1 Brand Tokens */
+:root {
+  --tf1-klein-blue: #001B9C;
+  --tf1-malibu: #6EDFF6;
+  --tf1-gulf-blue: #050654;
+  --tf1-white: #FFFFFF;
+  --tf1-font-family: "Gotham", "Avenir Next", sans-serif;
+
+  /* TF1 channel */
+  --tf1-tf1-blue: #0057B7;
+  --tf1-tf1-red: #FF0014;
+
+  /* TMC */
+  --tf1-tmc-black: #000000;
+  --tf1-tmc-gray: #D4D4D4;
+
+  /* TFX */
+  --tf1-tfx-orange: #FF6600;
+
+  /* LCI */
+  --tf1-lci-blue: #004494;
+  --tf1-lci-red: #D90221;
+
+  /* TF1 Séries Films */
+  --tf1-sf-purple: #7924C1;
+  --tf1-sf-black: #1B1B1B;
+}
+
 @layer base {
   * {
     @apply border-border
